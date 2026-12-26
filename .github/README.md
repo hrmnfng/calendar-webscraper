@@ -88,6 +88,8 @@ LOG_LEVEL=INFO
    ```shell
    uv run python src/libs/google_cal_client.py
    ```
+   On Windows, restrict access to `token.json` with Windows file permissions;
+   the helper's POSIX permission setting does not configure Windows ACLs.
 6. Copy the `client_id`, `client_secret`, and `refresh_token` values from
    `token.json` into your `.env` file.
 7. Delete `credentials.json` — it is no longer needed.

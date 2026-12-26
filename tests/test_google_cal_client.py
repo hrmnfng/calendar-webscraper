@@ -8,6 +8,8 @@ credentials or network calls are made.
 from __future__ import annotations
 
 import json
+import os
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -57,7 +59,9 @@ class TestOAuthHelper:
         with patch(
             "google_auth_oauthlib.flow.InstalledAppFlow.from_client_secrets_file",
             return_value=flow,
-        ) as from_client_secrets_file:
+        ) as from_client_secrets_file, patch.object(
+            Path, "chmod", autospec=True, side_effect=Path.chmod
+        ) as chmod:
             google_cal_client.main()
 
         from_client_secrets_file.assert_called_once_with(
@@ -69,7 +73,9 @@ class TestOAuthHelper:
             "client_secret": "client-secret",
             "refresh_token": "refresh-token",
         }
-        assert token_path.stat().st_mode & 0o777 == 0o600
+        chmod.assert_called_once_with(token_path, 0o600)
+        if os.name == "posix":
+            assert token_path.stat().st_mode & 0o777 == 0o600
         output = capsys.readouterr().out
         assert "credentials saved to token.json" in output
         assert "client-secret" not in output
